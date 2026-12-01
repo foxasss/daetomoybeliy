@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>METFOX — Official Portal</title>
+<link rel="icon" href="https://umbphotos.ag/images/21ef2433a8c899057453b8e522bdc4da.jpg" type="image/jpeg">
+<style>
+  :root {
+    --bg: #07070a;
+    --card: #121217;
+    --item: #1a1a20;
+    --line: #2a2a32;
+    --text: #f2f2f5;
+    --muted: #8b8b96;
+    --red: #d62828;
+    --red-soft: rgba(214, 40, 40, .14);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  /* Matrix background */
+  #matrix {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  /* Card */
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    background: rgba(18, 18, 23, .96);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+  }
+  .head {
+    text-align: center;
+    padding: 32px 24px 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .logo {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+    border: 3px solid #26262e;
+    display: block;
+    margin: 0 auto 18px;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 5px;
+    font-weight: 600;
+  }
+  .head p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .body { padding: 22px 20px 20px; }
+  .label {
+    margin: 0 0 14px 6px;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* Items */
+  .item {
+    background: var(--item);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .item:hover { border-color: #4a1f22; }
+  .row {
+    all: unset;
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    cursor: pointer;
+  }
+  .row:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+  .ico {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--red-soft);
+    border: 1px solid rgba(214, 40, 40, .3);
+    display: grid;
+    place-items: center;
+    color: var(--red);
+  }
+  .ico svg, .chev svg { width: 20px; height: 20px; }
+  .txt { flex: 1; min-width: 0; }
+  .txt b { display: block; font-size: 17px; font-weight: 600; letter-spacing: .5px; }
+  .txt span { display: block; margin-top: 3px; font-size: 14px; color: var(--muted); }
+  .chev { flex: none; color: var(--muted); display: grid; place-items: center; transition: transform .3s; }
+  .item.open .chev { transform: rotate(180deg); }
+
+  /* Slider (accordion) */
+  .panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .35s ease;
+  }
+  .item.open .panel { grid-template-rows: 1fr; }
+  .panel > div { overflow: hidden; }
+  .content {
+    padding: 4px 16px 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #c9c9d1;
+    border-top: 1px solid var(--line);
+    margin: 0 16px;
+    padding: 14px 0 6px;
+  }
+  .content a { color: var(--red); text-decoration: none; }
+  .content a:hover { text-decoration: underline; }
+  .content ul { margin: 0; padding-left: 18px; }
+  .content li { margin-bottom: 6px; }
+  .content .line { margin: 0 0 8px; }
+
+  .foot {
+    text-align: center;
+    padding: 18px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 480px) {
+    body { padding: 12px; }
+    .head { padding: 26px 16px 22px; }
+    .head h1 { font-size: 24px; letter-spacing: 4px; }
+    .txt b { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<main class="card">
+  <header class="head">
+    <img class="logo" src="https://umbphotos.ag/images/21ef2433a8c899057453b8e522bdc4da.jpg" alt="METFOX">
+    <h1>METFOX</h1>
+    <p>Official Portal</p>
+  </header>
+
+  <section class="body">
+    <p class="label">Services</p>
+
+    <!-- 1. Обычная кнопка-ссылка -->
+    <div class="item">
+      <a class="row" href="https://t.me/YOUR_BOT" target="_blank" rel="noopener">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1"/><path d="M9 13v1M15 13v1M9.5 17h5"/></svg>
+        </span>
+        <span class="txt"><b>Telegram Bot</b><span>Automated service access</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-90deg)"><path d="M6 9l6 6 6-6"/></svg></span>
+      </a>
+    </div>
+
+    <!-- 2. Раскрывающийся слайдер -->
+    <div class="item">
+      <button class="row" aria-expanded="false">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+        </span>
+        <span class="txt"><b>Contacts</b><span>Reach our support team</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="panel"><div>
+        <div class="content">
+          <p class="line">Telegram: <a href="https://t.me/foxikcam" target="_blank" rel="noopener">@foxikcam</a></p>
+          <p class="line">Email: <a href="mailto:support@metfox.com">support@metfox.com</a></p>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 3. Раскрывающийся слайдер -->
+    <div class="item">
+      <button class="row" aria-expanded="false">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/></svg>
+        </span>
+        <span class="txt"><b>WORK &amp; Conditions</b><span>Service requirements</span></span>
+        <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+      </button>
+      <div class="panel"><div>
+        <div class="content">
+          <ul>
+            <li>Условие 1 — впишите сюда свой текст</li>
+            <li>Условие 2 — впишите сюда свой текст</li>
+            <li>Условие 3 — впишите сюда свой текст</li>
+          </ul>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <footer class="foot">© METFOX — All rights reserved</footer>
+</main>
+
+<script>
+  // Accordion
+  document.querySelectorAll('button.row').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = btn.parentElement;
+      var open = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open);
+    });
+  });
+
+  // Matrix rain
+  (function () {
+    var canvas = document.getElementById('matrix');
+    var ctx = canvas.getContext('2d');
+    var chars = 'metfox'.split('');
+    var size = 18, cols, drops, w, h;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize() {
+      var dpr = window.devicePixelRatio || 1;
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(w / size);
+      drops = Array.from({ length: cols }, function () { return Math.random() * -50; });
+      ctx.fillStyle = '#07070a';
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function draw() {
+      ctx.fillStyle = 'rgba(7, 7, 10, 0.12)';
+      ctx.fillRect(0, 0, w, h);
+      ctx.font = 'bold ' + size + 'px monospace';
+      for (var i = 0; i < cols; i++) {
+        var ch = chars[Math.floor(Math.random() * chars.length)];
+        var y = drops[i] * size;
+        ctx.fillStyle = 'rgba(214, 40, 40, 0.55)';
+        ctx.fillText(ch, i * size, y);
+        if (y > h && Math.random() > 0.975) drops[i] = 0;
+        drops[i] += 0.5;
+      }
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    if (!reduce) setInterval(draw, 50);
+  })();
+</script>
+</body>
+</html>
